@@ -189,7 +189,26 @@ function thumbs(n,skip=0){const a=PH.filter(Boolean),l=a.length>skip?a.slice(ski
 function view(i){const p=PH[i],v=$('view');v.innerHTML='<img alt="Our photo"><p></p><button>Close</button>';v.querySelector('img').src=p.src;v.querySelector('p').textContent=[p.caption,p.date].filter(Boolean).join(', ');v.querySelector('button').onclick=()=>v.hidden=true;v.hidden=false}
 document.addEventListener('click',e=>{const i=e.target.dataset.p;if(i!==undefined)view(i)});
 function polaroid(im,i){const c=document.createElement('canvas');c.width=512;c.height=600;const x=c.getContext('2d'),s=Math.min(im.width,im.height);x.fillStyle='#fff';x.fillRect(0,0,512,600);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,20,20,472,472);x.fillStyle='#333';x.font='36px Georgia';x.textAlign='center';x.fillText(PH[i].caption,256,555,470);const a=i*.628+.3,m=add(new T.PlaneGeometry(1.6,1.88),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide}),Math.cos(a)*12.5,3,Math.sin(a)*12.5);m.userData.i=i;pols.push(m)}
-(window.PHOTOS||[]).forEach((p,i)=>{const ext=['jpg','jpeg','png','webp'];let k=0;const im=new Image();im.onload=()=>{PH[i]={src:im.src,caption:p.caption,date:p.date,i};polaroid(im,i);if($('wp'))$('wp').innerHTML=thumbs(3)};im.onerror=()=>{if(++k<4)im.src=p.file+'.'+ext[k]};im.src=p.file+'.jpg'});
+(window.PHOTOS||[]).forEach((p,i)=>{
+  const ext=['jpg','jpeg','png','webp'];
+  let k=0;
+  const im=new Image();
+
+  im.onload=()=>{
+    PH[i]={
+      src:im.src,
+      caption:p.caption,
+      date:p.date,
+      i
+    };
+  };
+
+  im.onerror=()=>{
+    if(++k<ext.length) im.src=p.file+'.'+ext[k];
+  };
+
+  im.src=p.file+'.jpg';
+});
 // ===== CONTROLS =====
 let yaw=0,entered=false,drag=null,target=us.position.clone();const keys={},look=new T.Vector3(),want=new T.Vector3(),pos=new T.Vector3();
 document.getElementById('enter').onclick=()=>{entered=true;const v=document.getElementById('veil');v.style.opacity=0;setTimeout(()=>v.remove(),1500);try{sound()}catch(e){}};
